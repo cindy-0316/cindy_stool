@@ -8,7 +8,7 @@
     content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'self'; form-action 'none';"
   />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>cindystool 工具目錄</title>
+  <title>cindy_stool 工具目錄</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
@@ -59,7 +59,7 @@
   </style>
 </head>
 <body>
-  <h1>cindystool 工具箱</h1>
+  <h1>cindy_stool 工具箱</h1>
   <p class="subtitle">自動讀取最外層與子資料夾內的工具網頁</p>
   <div id="list"><p class="status">正在讀取工具清單...</p></div>
 
@@ -68,14 +68,19 @@
       "use strict";
 
       const OWNER = "cindy-0316";
-      const REPO = "cindystool";
+      const REPO = "cindy_stool";
       const BRANCH = "main";
       const TREE_URL = `https://api.github.com/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(REPO)}/git/trees/${encodeURIComponent(BRANCH)}?recursive=1`;
 
-      const SAFE_NAME_PATTERN = /^[a-zA-Z0-9_-]+$/;
-      const SAFE_ROOT_HTML_PATTERN = /^[a-zA-Z0-9_-]+\.html$/;
+      const SAFE_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,78}[a-zA-Z0-9_-]$/;
+      const SAFE_SINGLE_CHAR_PATTERN = /^[a-zA-Z0-9_-]$/;
+      const SAFE_ROOT_HTML_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,79}\.html$/;
 
       const container = document.getElementById("list");
+
+      function isSafeFolderName(name) {
+        return SAFE_NAME_PATTERN.test(name) || SAFE_SINGLE_CHAR_PATTERN.test(name);
+      }
 
       function renderStatus(message) {
         container.replaceChildren();
@@ -116,7 +121,7 @@
           // 2. 第一層子資料夾內的 index.html
           if (
             parts.length === 2 &&
-            SAFE_NAME_PATTERN.test(parts[0]) &&
+            isSafeFolderName(parts[0]) &&
             parts[1] === "index.html"
           ) {
             const href = `./${encodeURIComponent(parts[0])}/`;
