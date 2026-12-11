@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cindy's Tools 工具目錄</title>
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'self'; form-action 'none';"
+  />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>cindystool 工具目錄</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
@@ -13,7 +18,16 @@
       margin: 60px auto;
       padding: 0 20px;
     }
-    h1 { font-size: 1.4rem; margin-bottom: 24px; }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+    p.subtitle {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 0;
+      margin-bottom: 24px;
+    }
     a.card {
       display: block;
       background: #fff;
@@ -25,19 +39,107 @@
       border: 1px solid #e2e5ea;
       transition: transform 0.15s, border-color 0.15s;
     }
-    a.card:hover { transform: translateY(-2px); border-color: #888; }
-    .title { font-weight: 600; font-size: 1.05rem; }
-    .desc { font-size: 0.88rem; color: #666; margin-top: 4px; }
+    a.card:hover {
+      transform: translateY(-2px);
+      border-color: #888;
+    }
+    .title {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    .desc {
+      font-size: 0.88rem;
+      color: #666;
+      margin-top: 4px;
+    }
+    .status {
+      color: #666;
+      font-size: 0.95rem;
+    }
   </style>
 </head>
 <body>
-  <h1>Cindy's Tools 工具箱</h1>
+  <h1>cindystool 工具箱</h1>
+  <p class="subtitle">自動讀取儲存庫內的工具網頁</p>
+  <div id="list"><p class="status">正在讀取工具清單...</p></div>
 
-  <a class="card" href="./Color%20Code%20Preview%20Tool/">
-    <div class="title">色碼預覽工具</div>
-    <div class="desc">預覽與調整色碼配色</div>
-  </a>
+  <script>
+    (function () {
+      "use strict";
 
-  <!-- 未來新增工具時，複製上面整段 <a class="card">...</a> 並修改 href 資料夾名稱即可 -->
+      const OWNER = "cindy-0316";
+      const REPO = "cindystool";
+      const API_URL = `https://api.github.com/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(REPO)}/contents/`;
+      const SAFE_HTML_PATTERN = /^[a-zA-Z0-9_-]+\.html$/;
+
+      const container = document.getElementById("list");
+
+      function renderStatus(message) {
+        container.replaceChildren();
+        const p = document.createElement("p");
+        p.className = "status";
+        p.textContent = message;
+        container.appendChild(p);
+      }
+
+      fetch(API_URL, {
+        method: "GET",
+        headers: {
+          Accept: "application/vnd.github.v3+json"
+        },
+        credentials: "omit",
+        cache: "no-store"
+      })
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          return res.json();
+        })
+        .then((files) => {
+          if (!Array.isArray(files)) {
+            throw new Error("Invalid response format");
+          }
+
+          const htmlFiles = files.filter(
+            (item) =>
+              item &&
+              item.type === "file" &&
+              typeof item.name === "string" &&
+              item.name !== "index.html" &&
+              SAFE_HTML_PATTERN.test(item.name)
+          );
+
+          if (htmlFiles.length === 0) {
+            renderStatus("目前還沒有符合命名規則的 .html 工具檔案。");
+            return;
+          }
+
+          container.replaceChildren();
+
+          htmlFiles.forEach((file) => {
+            const link = document.createElement("a");
+            link.className = "card";
+            link.href = `./${encodeURIComponent(file.name)}`;
+            link.rel = "noopener noreferrer";
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "title";
+            titleDiv.textContent = file.name.replace(/\.html$/i, "");
+
+            const descDiv = document.createElement("div");
+            descDiv.className = "desc";
+            descDiv.textContent = `./${file.name}`;
+
+            link.appendChild(titleDiv);
+            link.appendChild(descDiv);
+            container.appendChild(link);
+          });
+        })
+        .catch(() => {
+          renderStatus("目前無法自動載入清單，請稍後再重新整理。");
+        });
+    })();
+  </script>
 </body>
 </html>
