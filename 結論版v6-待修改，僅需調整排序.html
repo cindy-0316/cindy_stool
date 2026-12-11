@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>色碼設計工具 - Figma 風格整合版</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f5f5;padding:20px;}
+#capture{display:flex;gap:60px;align-items:flex-start;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.section{flex:1;}
+.colorBlock{padding:12px 14px;border-radius:6px;margin-bottom:14px;background:#ececec;width:100%;box-sizing:border-box;}
+.code-row{display:flex;align-items:center;gap:8px;margin:4px 0;white-space:nowrap;width:100%;box-sizing:border-box;padding-right:6px;}
+.label{width:140px;font-weight:bold;flex-shrink:0;}
+.colorbox{width:40px;height:40px;border:1px solid #ccc;flex-shrink:0;border-radius:4px;}
+.hexWrapper{display:flex;align-items:center;gap:2px;font-weight:bold;justify-content:flex-start;width:70px;}
+.hexInput{width:60px;padding:2px;text-transform:uppercase;}
+.rgb{min-width:110px;text-align:left;flex-shrink:0;padding:2px 4px;font-family:monospace;}
+.textInput{width:120px;}
+input[type=color]{width:40px;height:40px;border:none;padding:0;}
+button{padding:6px 10px;cursor:pointer;margin-bottom:10px;margin-right:6px;}
+#preview{width:450px;height:350px;border:1px solid #ccc;border-radius:8px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;background:#fff;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;padding:10px;gap:10px;}
+.preview-bg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;}
+.nav{display:flex;width:100%;height:40px;overflow:hidden;margin-bottom:10px;}
+.nav div{flex:1;display:flex;justify-content:center;align-items:center;font-weight:bold;border-radius:4px;}
+.promo, .price, .sale, .cta{padding:6px 12px;border-radius:6px;font-weight:bold;}
+.cta{border-radius:20px;padding:8px 18px;}
+.price-sale{display:flex;gap:20px;}
+
+/* Figma 風格色票 */
+.palette-box{width:100px;height:80px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:monospace;font-size:12px;color:#000;text-align:center;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,0.15);}
+.palette-group{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.palette-title{font-weight:bold;margin-bottom:6px;font-size:14px;}
+</style>
+</head>
+<body>
+
+<h1>色碼工具</h1>
+<button id="btnDownloadJPG">下載 JPG</button>
+<button id="btnDownloadPalette">下載色票 JPG</button>
+<button id="btnDownloadPaletteGrouped">下載分類色票JPG</button>
+
+<div id="capture">
+<div class="section">
+<h2>顏色控制</h2>
+
+<div class="colorBlock">
+<h3>底色</h3>
+<div class="code-row"><div class="label">底色</div><input type="color" class="colorInput" value="#ffffff"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="FFFFFF"></div><div class="rgb"></div><input class="textInput" value="底色"></div>
+</div>
+
+<div class="colorBlock">
+<h3>文字錨點</h3>
+<div class="code-row"><div class="label">未選底色</div><input type="color" class="colorInput" value="#eeeeee"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="EEEEEE"></div><div class="rgb"></div><input class="textInput" value="未選" data-target="nav0"></div>
+<div class="code-row"><div class="label">未選文字</div><input type="color" class="colorInput" value="#666666"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="666666"></div><div class="rgb"></div><input class="textInput" value="未選文字" data-target="nav0"></div>
+<div class="code-row"><div class="label">已選底色</div><input type="color" class="colorInput" value="#333333"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="333333"></div><div class="rgb"></div><input class="textInput" value="已選" data-target="nav1"></div>
+<div class="code-row"><div class="label">已選文字</div><input type="color" class="colorInput" value="#ffffff"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="FFFFFF"></div><div class="rgb"></div><input class="textInput" value="已選文字" data-target="nav1"></div>
+</div>
+
+<div class="colorBlock">
+<h3>促標 / 價格</h3>
+<div class="code-row"><div class="label">促標底色</div><input type="color" class="colorInput" value="#ff0000"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="FF0000"></div><div class="rgb"></div><input class="textInput" value="促標" data-target="promoText"></div>
+<div class="code-row"><div class="label">促標文字</div><input type="color" class="colorInput" value="#ffffff"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="FFFFFF"></div><div class="rgb"></div><input class="textInput" value="促標文字" data-target="promoText"></div>
+<div class="code-row"><div class="label">原價文字</div><input type="color" class="colorInput" value="#999999"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="999999"></div><div class="rgb"></div><input class="textInput" value="原價" data-target="priceText"></div>
+<div class="code-row"><div class="label">特價文字</div><input type="color" class="colorInput" value="#e60023"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="E60023"></div><div class="rgb"></div><input class="textInput" value="特價" data-target="saleText"></div>
+</div>
+
+<div class="colorBlock">
+<h3>CTA</h3>
+<div class="code-row"><div class="label">CTA底色</div><input type="color" class="colorInput" value="#007BFF"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="007BFF"></div><div class="rgb"></div><input class="textInput" value="CTA" data-target="ctaText"></div>
+<div class="code-row"><div class="label">CTA文字色</div><input type="color" class="colorInput" value="#FFFFFF"><div class="colorbox"></div><div class="hexWrapper">#<input class="hexInput" value="FFFFFF"></div><div class="rgb"></div><input class="textInput" value="CTA文字" data-target="ctaText"></div>
+</div>
+</div>
+
+<div class="section">
+<h2>模擬頁面</h2>
+<div id="preview">
+<div class="preview-bg" id="previewBg"></div>
+<div class="nav"><div id="nav0">未選</div><div id="nav1">已選</div><div id="nav2">未選</div></div>
+<div class="promo" id="promoText">促標</div>
+<div class="price-sale">
+<div class="price" id="priceText">原價</div>
+<div class="sale" id="saleText">特價</div>
+</div>
+<div class="cta" id="ctaText">CTA</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+function hexToRgb(hex){hex=hex.replace("#","");let r=parseInt(hex.substring(0,2),16);let g=parseInt(hex.substring(2,4),16);let b=parseInt(hex.substring(4,6),16);return "RGB("+r+","+g+","+b+")";}
+function updateRow(row){
+let color=row.querySelector(".colorInput");
+let hex=row.querySelector(".hexInput");
+let rgb=row.querySelector(".rgb");
+rgb.textContent=hexToRgb(color.value);
+row.querySelector(".colorbox").style.background=color.value;
+color.addEventListener("input",()=>{
+hex.value=color.value.replace("#","").toUpperCase();
+rgb.textContent=hexToRgb(color.value);
+row.querySelector(".colorbox").style.background=color.value;
+updatePreview();
+});
+hex.addEventListener("input",()=>{
+if(/^([0-9A-Fa-f]{6})$/.test(hex.value)){
+color.value="#"+hex.value;
+rgb.textContent=hexToRgb(color.value);
+row.querySelector(".colorbox").style.background=color.value;
+updatePreview();
+}
+});
+}
+function updatePreview(){
+let rows=document.querySelectorAll(".code-row");
+document.getElementById("previewBg").style.background=rows[0].querySelector(".colorInput").value;
+document.getElementById("preview").style.background=rows[0].querySelector(".colorInput").value;
+let nav=document.querySelectorAll(".nav div");
+let promo=document.getElementById("promoText");
+let price=document.getElementById("priceText");
+let sale=document.getElementById("saleText");
+let cta=document.getElementById("ctaText");
+nav[0].style.background=rows[1].querySelector(".colorInput").value;
+nav[0].style.color=rows[2].querySelector(".colorInput").value;
+nav[1].style.background=rows[3].querySelector(".colorInput").value;
+nav[1].style.color=rows[4].querySelector(".colorInput").value;
+nav[2].style.background=rows[1].querySelector(".colorInput").value;
+nav[2].style.color=rows[2].querySelector(".colorInput").value;
+promo.style.background=rows[5].querySelector(".colorInput").value;
+promo.style.color=rows[6].querySelector(".colorInput").value;
+price.style.color=rows[7].querySelector(".colorInput").value;
+sale.style.color=rows[8].querySelector(".colorInput").value;
+cta.style.background=rows[9].querySelector(".colorInput").value;
+cta.style.color=rows[10].querySelector(".colorInput").value;
+document.querySelectorAll(".textInput").forEach(input=>{
+let target=input.dataset.target;
+if(target){let el=document.getElementById(target);if(el) el.textContent=input.value;}
+});
+}
+function init(){
+document.querySelectorAll(".code-row").forEach(row=>{updateRow(row);let text=row.querySelector(".textInput");if(text) text.addEventListener("input",updatePreview);});
+updatePreview();
+document.getElementById("btnDownloadJPG").addEventListener("click",()=>downloadNode(document.getElementById("capture"),"color-preview.jpg"));
+document.getElementById("btnDownloadPalette").addEventListener("click",()=>downloadPalette());
+document.getElementById("btnDownloadPaletteGrouped").addEventListener("click",()=>downloadPaletteGrouped());
+}
+function downloadNode(node,filename){
+let clone=node.cloneNode(true);
+clone.querySelectorAll('input[type="color"]').forEach(el=>el.remove());
+clone.querySelectorAll('.textInput').forEach(el=>el.remove());
+clone.querySelectorAll('.hexInput').forEach(el=>{let span=document.createElement("span");span.textContent=el.value;el.parentNode.replaceChild(span,el);});
+let hidden=document.createElement("div");hidden.style.position="absolute";hidden.style.left="-9999px";hidden.appendChild(clone);document.body.appendChild(hidden);
+html2canvas(clone,{scale:2}).then(canvas=>{let a=document.createElement("a");a.download=filename;a.href=canvas.toDataURL("image/jpeg",0.95);a.click();document.body.removeChild(hidden);});
+}
+function downloadPalette(){
+let node=document.createElement("div");
+node.style.padding="20px";node.style.background="#fff";node.style.display="flex";node.style.flexWrap="wrap";node.style.gap="10px";
+document.querySelectorAll(".code-row").forEach(row=>{
+let color=row.querySelector(".colorInput");
+if(color){
+let box=document.createElement("div");
+box.className="palette-box";
+let hexText=row.querySelector(".hexInput").value;
+let rgbText=row.querySelector(".rgb").textContent;
+let name=row.querySelector(".textInput").value;
+box.innerHTML=name+"<br>"+hexText+"<br>"+rgbText;
+box.style.background=color.value;
+node.appendChild(box);
+}
+});
+downloadNode(node,"palette.jpg");
+}
+function downloadPaletteGrouped(){
+let node=document.createElement("div");
+node.style.padding="20px";node.style.background="#fff";
+node.style.display="flex";node.style.flexDirection="column";
+node.style.gap="20px";
+let blocks=document.querySelectorAll(".colorBlock");
+blocks.forEach(block=>{
+let title=document.createElement("div");
+title.className="palette-title";
+title.textContent=block.querySelector("h3").textContent;
+node.appendChild(title);
+let group=document.createElement("div");
+group.className="palette-group";
+block.querySelectorAll(".code-row").forEach(row=>{
+let color=row.querySelector(".colorInput");
+if(color){
+let box=document.createElement("div");
+box.className="palette-box";
+let hexText=row.querySelector(".hexInput").value;
+let rgbText=row.querySelector(".rgb").textContent;
+let name=row.querySelector(".textInput").value;
+box.innerHTML=name+"<br>"+hexText+"<br>"+rgbText;
+box.style.background=color.value;
+group.appendChild(box);
+}
+});
+node.appendChild(group);
+});
+downloadNode(node,"palette-grouped.jpg");
+}
+window.onload=init;
+</script>
+</body>
+</html>
